@@ -165,7 +165,7 @@ function fetchEvents($from_date, $to_date, $where_param = null, $orderby_param =
         }
 
         $query = "SELECT " .
-        "e.pc_eventDate, e.pc_endDate, e.pc_startTime, e.pc_endTime, e.pc_duration, e.pc_recurrtype, e.pc_recurrspec, e.pc_recurrfreq, e.pc_catid, e.pc_eid, e.pc_gid, " .
+        "e.pc_eventDate, e.join_url,e.pc_endDate, e.pc_startTime, e.pc_endTime, e.pc_duration, e.pc_recurrtype, e.pc_recurrspec, e.pc_recurrfreq, e.pc_catid, e.pc_eid, e.pc_gid, " .
         "e.pc_title, e.pc_hometext, e.pc_apptstatus, " .
         "p.fname, p.mname, p.lname, p.DOB, p.pid, p.pubpid, p.phone_home, p.phone_cell, " .
         "p.street AS address1, p.street_line_2 AS address2," .
@@ -173,7 +173,7 @@ function fetchEvents($from_date, $to_date, $where_param = null, $orderby_param =
         "u.fname AS ufname, u.mname AS umname, u.lname AS ulname, u.id AS uprovider_id, " .
         "f.name, " .
         "$tracker_fields" .
-        "c.pc_catname, c.pc_catid, e.pc_facility " .
+        "c.pc_catname,c.pc_constant_id, c.pc_catid, e.pc_facility " .
         "FROM openemr_postcalendar_events AS e " .
         "$tracker_joins" .
         "LEFT OUTER JOIN facility AS f ON e.pc_facility = f.id " .

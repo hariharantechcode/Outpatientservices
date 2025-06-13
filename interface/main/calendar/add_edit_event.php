@@ -334,6 +334,7 @@ if ($eid) {
 // EOS E2F
 //=============================================================================================================================
 if (!empty($_POST['form_action']) && ($_POST['form_action'] == "duplicate" || $_POST['form_action'] == "save")) {
+    $app_status=isset($_POST['form_apptstatus'])?$_POST['form_apptstatus']:'';
     // Compute start and end time strings to be saved.
     if ($_POST['form_allday']) {
         $tmph = 0;
@@ -751,15 +752,19 @@ if (!empty($_POST['form_action']) && ($_POST['form_action'] == "save")) {
      * ======================================================*/
 
         $eid = InsertEventFull();
+        $type='insert';        
         //Tell subscribers that a new single appointment has been set
         $patientAppointmentSetEvent = new AppointmentSetEvent($_POST);
         $patientAppointmentSetEvent->eid = $eid;  //setting the appointment id to an object
         $eventDispatcher->dispatch($patientAppointmentSetEvent, AppointmentSetEvent::EVENT_HANDLE, 10);
+       ?>
+       
+        <?php
     }
 
-        // done with EVENT insert/update statements
+    // done with EVENT insert/update statements
 
-        DOBandEncounter(isset($eid) ? $eid : null);
+    DOBandEncounter(isset($eid) ? $eid : null);
 } elseif (!empty($_POST['form_action']) && ($_POST['form_action'] == "delete")) { //    DELETE EVENT(s)
     $appointmentService = new \OpenEMR\Services\AppointmentService();
     $appointmentService->deleteAppointment($eid, $_POST['recurr_affect'], $_POST['selected_date']);
@@ -780,6 +785,121 @@ if (!empty($_POST['form_action'])) {
         (new SystemLogger())->debug("add_edit_event.php: event propagation stopped before closing dialog, exiting");
         exit();
     }
+    if($app_status=='doc_confirmed')
+    {
+        ?>
+        <html>
+        <head>
+            <style>
+                /***loader style */
+                .loader-overlay {
+                            position: fixed;
+                            top: 0;
+                            left: 0;
+                            width: 100%;
+                            height: 100%;
+                            background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent background */
+                            display: flex;
+                            justify-content: center;
+                            align-items: center;
+                            z-index: 9999; /* Ensure it stays on top of other content */
+                }
+                /* Loader style */
+                .loader {
+                        border: 4px solid #f3f3f3; /* Light grey */
+                        border-top: 4px solid #3498db; /* Blue */
+                        border-radius: 50%;
+                        width: 40px;
+                        height: 40px;
+                        animation: spin 1s linear infinite;
+                }
+
+                @keyframes spin {
+                        0% { transform: rotate(0deg); }
+                        100% { transform: rotate(360deg); }
+                }
+
+                #processing-text {
+                        margin-top: 20px;
+                        color: white;
+                        font-size: 18px;
+                } 
+                /** */
+            </style>
+        </head>
+        <body>
+            <div class="loader-overlay" style="display:none;">
+                <div class="loader"></div>
+                <div id="processing-text">Please wait, creating the meeting..</div>
+            </div> 
+            <!--meeting code--->
+            <script type="text/javascript">
+                var eid = <?php echo $eid; ?>;
+                var form_apptstatus = '<?php echo $_POST['form_apptstatus']; ?>';
+                var update_feild = '<?php echo $_POST['update_feild']; ?>';
+                console.log(form_apptstatus);
+                var patid = <?php echo $_POST['form_pid']; ?>;
+                if (patid != '' && form_apptstatus == 'doc_confirmed') {                    
+                    meetingset(eid);
+                }
+                function meetingset(eid) {
+                    $(".loader-overlay").show();
+                    url = "../../customized/zoom-meet/zoom_meeting.php?action=create_meeting";
+                    var data = {
+                        "eid": eid,
+                        "flag": 1,
+                        "update_feild":update_feild
+                    }
+                    $.ajax({
+                        url: url,
+                        type: "POST",
+                        data: data,
+                        cache: false,
+                        timeout: 100000, // Timeout after 10 seconds
+                        success: function(response) {
+                            try {
+                                // Check if response is empty
+                                if (!response) {
+                                    $(".loader-overlay").hide();
+                                    throw new Error("Empty response received");
+                                }
+
+                                // Parse the JSON response
+                                var parsedResponse = JSON.parse(response);
+
+                                // Extract and handle the message
+                                var msg = parsedResponse.msg || "No message provided";
+                                var status =parsedResponse.status;
+                                alert(msg);
+                                $(".loader-overlay").hide();
+                                dlgclose();
+                                opener.refreshme();
+
+                            } catch (error) {
+                                console.error("Error handling response:", error.message);
+                                
+                                
+                            }
+                            return true;
+                        },
+                        error: function(xhr, status, error) {
+                            $(".loader-overlay").hide(); // Hide loader on error
+                            console.error("AJAX error:", status, error);
+                            alert("An AJAX error occurred: " + error);
+                        }
+                    });
+
+                }           
+            </script>
+            <!---end meeting--->
+        </body>
+    </html>
+        <?php
+        
+        die();
+    }
+    ?>    
+    <?php
     // Close this window and refresh the calendar (or the patient_tracker) display.
     echo "<html>\n<body>\n<script>\n";
     if ($info_msg) {
@@ -956,8 +1076,7 @@ if (!empty($_GET['prov']) && ($_GET['prov'] == true)) {
 if ($_GET['group'] == true) {
     $cattype = 3;
 }
-
-$cres = sqlStatement("SELECT pc_catid, pc_cattype, pc_catname, " .
+$cres = sqlStatement("SELECT pc_catid,pc_constant_id, pc_cattype, pc_catname, " .
 "pc_recurrtype, pc_duration, pc_end_all_day " .
 "FROM openemr_postcalendar_categories where pc_active = 1 ORDER BY pc_seq");
 $catoptions = "";
@@ -991,7 +1110,7 @@ while ($crow = sqlFetchArray($cres)) {
 
     echo " durations[" . attr($crow['pc_catid']) . "] = " . attr($duration) . "\n";
     // echo " rectypes[" . $crow['pc_catid'] . "] = " . $crow['pc_recurrtype'] . "\n";
-    $catoptions .= "    <option value='" . attr($crow['pc_catid']) . "'";
+    $catoptions .= "    <option data-id='".$crow['pc_constant_id']."' value='" . attr($crow['pc_catid']) . "'";
     if ($eid) {
         if ($crow['pc_catid'] == $row['pc_catid']) {
             $catoptions .= " selected";
@@ -1057,6 +1176,8 @@ function sel_group() {
 function set_display() {
     var f = document.forms[0];
     var s = f.form_category;
+    var selectedOption = $(s).find(':selected'); 
+    var cat_con_id = selectedOption.data('id');
     if (s.selectedIndex >= 0) {
         var catid = s.options[s.selectedIndex].value;
         var style_apptstatus = document.getElementById('title_apptstatus').style;
@@ -1071,6 +1192,17 @@ function set_display() {
             style_apptstatus.display = '';
             f.form_prefcat.style.display = 'none';
             f.form_apptstatus.style.display = '';
+            if(cat_con_id=='telehealth')
+            {
+                 var content = `<?php  echo generate_form_field(array('data_type' => 1, 'field_id' => 'apptstatus', 'list_id' => 'Telehealth_Status', 
+                'empty_title' => 'SKIP'), ($row['pc_apptstatus'] ?? null));?>`;
+                
+            }
+            else{
+                var content = `<?php  echo generate_form_field(array('data_type' => 1, 'field_id' => 'apptstatus', 'list_id' => 'apptstat', 
+                'empty_title' => 'SKIP'), ($row['pc_apptstatus'] ?? null));?>`;
+            }
+            $("#form_apptstatus").html(content);
         }
     }
 }
@@ -1346,6 +1478,9 @@ if (!empty($_GET['prov']) && ($_GET['prov'] == true)) {
 }
 ?>
 <form role="form" method='post' name='<?php echo attr($form_id); ?>' id='<?php echo attr($form_id); ?>' action='add_edit_event.php?eid=<?php echo attr_url($eid) ?>'>
+<input type='hidden' value="<?php echo isset($row['meeting_id'])?$row['meeting_id']:''; ?>" id="check_meet_id" />
+ <input type='hidden' id="appoint_id" value="<?php echo isset($row['pc_eid'])?$row['pc_eid']:''; ?>">
+ <input type='hidden' id="update_feild" value="0" name="update_feild">
 
 <!-- ViSolve : Requirement - Redirect to Create New Patient Page -->
 <input type='hidden' size='2' name='resname' value='empty' />
@@ -1377,7 +1512,7 @@ $classpati = '';
 <div class="form-row mx-2">
     <div class="col-sm form-group">
         <label for='form_category'><?php echo xlt('Category'); ?>:</label>
-        <select class='form-control' name='form_category' id='form_category' onchange='set_category()'>
+        <select class='form-control timecls' name='form_category' id='form_category' onchange='set_category()'>
             <?php echo $catoptions ?>
         </select>
     </div>
@@ -1418,8 +1553,7 @@ if (empty($_GET['prov']) && empty($_GET['group'])) { ?>
         <div class="form-group">
             <label for="form_patient"><?php echo xlt('Patient'); ?>:</label>
             <input class='form-control' type='text' name='form_patient' id="form_patient" style='cursor:pointer;' placeholder='<?php echo xla('Click to select'); ?>' value='<?php echo is_null($patientname) ? '' : attr($patientname); ?>' onclick='sel_patient()' title='<?php echo xla('Click to select patient'); ?>' />
-            <input type='hidden' name='form_pid' value='<?php echo attr($patientid) ?>' />
-
+            <input type='hidden' name='form_pid' id="form_pid" value='<?php echo attr($patientid) ?>' />
             <!-- Patient phone numbers -->
             <div>
         <span class="infobox text-danger" style='font-size: 0.75rem'>
@@ -1456,7 +1590,20 @@ if (empty($_GET['prov']) && empty($_GET['group'])) { ?>
             <input class="form-control datepicker" type='text' size='10' name='form_dob' id='form_dob' title='<?php echo xla('yyyy-mm-dd date of birth'); ?>' />
         </div>
     </div>
-<?php } ?>
+    <?php 
+        $start_url=isset($row['start_url'])?$row['start_url']:'';
+        if($start_url!='' && $row['pc_apptstatus']=='doc_confirmed')
+        {
+            $url_meet_a='<a href="../../customized/zoom-meet/view_meet.php?type=provider&eid='.$eid.'" target="blank" style="padding: 6px 8px;border-radius: 17px!important;color: white;background: #4992ec;"><i class="fa fa-video"></i></a>';
+            ?>
+            <div class="form-row m-2 mb-0">
+                <label><?php echo xlt("Start Session"); ?>: </label>
+                <span>&nbsp;&nbsp;&nbsp;<?php echo $url_meet_a; ?></span>
+            </div>
+            <?php
+        }
+    } 
+    ?>
 <?php
 if ($_GET['group'] === true && $have_group_global_enabled) { ?>
     <div class="form-row mx-2" id="group_details">
@@ -1605,13 +1752,13 @@ function isRegularRepeat($repeat)
             <label for="rballday1" class='form-check-label' id='tdallday1'><?php echo xlt('All day event'); ?></label>
         </div>
         <label class='col-sm col-form-label' for='form_date'><?php echo xlt('Date'); ?>:</label>
-        <input class="col-sm-2 form-control datepicker" type='text' size='10' name='form_date' id='form_date' value='<?php echo attr(oeFormatShortDate($date)) ?>' title='<?php echo xla('event date or starting date'); ?>' onchange='dateChanged()' />
+        <input class="col-sm-2 form-control datepicker timecls" type='text' size='10' name='form_date' id='form_date' value='<?php echo attr(oeFormatShortDate($date)) ?>' title='<?php echo xla('event date or starting date'); ?>' onchange='dateChanged()' />
         <div class='col-sm form-check form-check-inline'>
             <input class="form-check-input" type='radio' name='form_allday' onclick='set_allday()' value='0' id='rballday2'<?php echo ($thisduration != 1440) ? " checked " : ""; ?> />
             <label class="form-check-label" for="rballday2" id='tdallday2'><?php echo xlt('Time'); ?></label>
         </div>
-        <input class='col-sm form-control' type='text' size='2' name='form_hour' value='<?php echo attr($starttimeh) ?>' title='<?php echo xla('Event start time'); ?>' />
-        <input class='col-sm form-control' type='text' size='2' name='form_minute' value='<?php echo attr($starttimem) ?>' title='<?php echo xla('Event start time'); ?>' />
+        <input class='col-sm form-control timecls' type='text' size='2' name='form_hour' id="form_hour" value='<?php echo attr($starttimeh) ?>' title='<?php echo xla('Event start time'); ?>' />
+        <input class='col-sm form-control timecls' type='text' size='2' name='form_minute' id="form_minute" value='<?php echo attr($starttimem) ?>' title='<?php echo xla('Event start time'); ?>' />
         <?php if ($GLOBALS['time_display_format'] == 1) : ?>
         <select class='input-sm' name='form_ampm' title='<?php echo xla("Note: 12:00 noon is PM, not AM"); ?>'>
             <option value='1'><?php echo xlt('AM'); ?></option>
@@ -1779,6 +1926,14 @@ if (empty($_GET['prov'])) { ?>
 
 <!-- form support functions-->
 <script>
+ $("#form_apptstatus , .timecls").change(function() {
+    console.log('change');
+    if ($(this).val() !== "") { // Check if a value is selected or input is not empty
+        $("#update_feild").val(1);
+    } else {
+        $("#update_feild").val(0); // Reset to 0 if the value is empty
+    }
+});
 /* Form init functions */
 <?php if ($eid) { ?>
     set_display();
@@ -1999,7 +2154,59 @@ function SubmitForm() {
     top.restoreSession();
     f.submit();
     <?php } ?>
-
+    /*
+    var meet_id_check       = $("#check_meet_id").val();
+    var statusid            = $("#form_apptstatus").val();   
+    var appid               = $("#appoint_id").val();
+    if ((statusid == "doc_cancel" && meet_id_check!='') || (f.form_action.value == 'delete' && meet_id_check!='')) {
+        var url = "../../zoom-meet/zoom_meeting.php?action=delete_meeting";
+        var data = {
+            "eid": appid
+        };
+        $.ajax({
+                url: url,
+                type: "post",
+                data: data,
+                cache: false,
+                async: false,
+                success: function(response) {
+                    return false;
+                }
+        });
+    } 
+    if(appid!='' && statusid=='doc_confirmed')
+    {
+        var startdate = $('#selected_date').val();
+        var starttime = $("#form_hour").val() + ":" + $("#form_minute").val();
+        var duration = $("#tdallday5").val();
+        var patient_id = $("#form_pid").val();
+        var provider_id = $("#provd").val();
+        var update_feild = $("#update_feild").val();
+        var eventstartdate = startdate + " " + starttime;
+        var url = "../../zoom-meet/zoom_meeting.php?action=update_meeting";
+        var data = {
+            "eid": appid,
+            "flag": 1,
+            "eventstartdate": eventstartdate,
+            "patient_id": patient_id,
+            "provider_id":provider_id,
+            "update_feild":update_feild
+        }
+        $.ajax({
+            url: url,
+            type: "post",
+            data: data,
+            cache: false,
+            async: false,
+            beforeSend: function() { 
+                $(".loader-overlay").show();
+            },
+            success: function(response) {
+                $(".loader-overlay").hide();    
+            }
+        });
+    }  
+    */  
     return true;
 }
 </script>

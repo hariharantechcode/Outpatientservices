@@ -127,7 +127,12 @@ if ($appts) {
         } else {
             $etitle = '';
         }
-
+        $edit_show=1;
+        $pc_cont_id=isset($row['pc_constant_id'])?$row['pc_constant_id']:'';
+        if($pc_cont_id=='telehealth')
+        {
+            $edit_show=0;
+        }
         $formattedRecord = [
             'appointmentDate' => $dayname . ', ' . oeFormatShortDate($row['pc_eventDate']) . ' ' . $disphour . ':' . $dispmin . ' ' . $dispampm,
             'appointmentType' => xl('Type') . ': ' . $row['pc_catname'],
@@ -137,6 +142,8 @@ if ($appts) {
             'icon_type' => (int)$row['pc_recurrtype'] > 0,
             'etitle' => $etitle,
             'pc_eid' => $row['pc_eid'],
+            'join_url' => $row['join_url'],
+            'edit_show'=>$edit_show,
         ];
         $filteredEvent = $GLOBALS['kernel']->getEventDispatcher()->dispatch(new AppointmentFilterEvent($row, $formattedRecord), AppointmentFilterEvent::EVENT_NAME);
         $appointments[] = $filteredEvent->getAppointment() ?? $formattedRecord;

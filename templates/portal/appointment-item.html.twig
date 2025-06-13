@@ -1,17 +1,22 @@
 <div class="card m-0 col-12 col-md-6 col-lg-4">
     <div class="card-header">
-        {% if past == false %}
-        <a href="#" onclick="editAppointment({{ appt.mode | attr_js }},{{ appt.pc_eid | attr_js }})" title="{{ appt.etitle | attr }}">
-            <i class='float-right fa fa-edit fa-lg {% if appt.pc_recurrtype > 0 %} text-danger {% else %} text-success {% endif %} bg-light font-weight-light'></i>
-        </a>
+        {% if appt.edit_show %}   
+            <a href="#" onclick="editAppointment({{ appt.mode | attr_js }}, {{ appt.pc_eid | attr_js }})" title="{{ appt.etitle | attr }}">
+                <i class='float-right fa fa-edit fa-lg {% if appt.pc_recurrtype > 0 %} text-danger {% else %} text-success {% endif %} bg-light font-weight-light'></i>
+            </a>
         {% endif %}
     </div>
-    <div class="card-body p-0 font-weight-bold">
+    <div class="card-body font-weight-bold">
         <p>
             {{ appt.appointmentDate | text }}<br>
             {{ appt.appointmentType | text }}<br>
             {{ appt.provider | text }}<br>
             {{ appt.status | text }}
         </p>
+        {% if appt.join_url !=""  %}                
+                    <a class='btn btn-xs btn-link' href='../interface/customized/zoom-meet/view_meet.php?type=patient&eid={{ appt.pc_eid | text }}' target='_blank'  title='Tele Health' style='width: 35px;padding: 6px 8px;border-radius: 17px!important;color: white;background: #4992ec;'>
+                        <i class='fa fa-video' ></i>
+                    </a> 
+            {% endif %}
     </div>
 </div>

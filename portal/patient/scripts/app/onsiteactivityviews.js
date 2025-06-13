@@ -34,6 +34,19 @@ const actpage = {
             e.preventDefault();
             window.location.href = './provider';
         });
+        function showPaymentreceiptModal(cpid,recid){
+			var title = 'Patient Online Payment';
+            var params = {
+                buttons: [
+                    {text: 'Help', close: false, style: 'info btn-sm', id: 'formHelp'},
+                    {text: 'Cancel', close: true, style: 'secondary btn-sm'},
+                    {text: 'Done', style: 'danger btn-sm', close: true}],
+                onClosed: 'reload',
+                type: 'GET',
+                url: './../../interface/customized/portal_payment_receipt.php?pid=' + encodeURIComponent(cpid) + '&user=' + encodeURIComponent(cuser) + '&recid=' + encodeURIComponent(recid)
+            };
+            dlgopen('', '', 'modal-lg', 625, '', '', params);
+		}
 
         function showPaymentModal(cpid, recid) {
             let title = 'Patient Online Payment';
@@ -164,7 +177,13 @@ const actpage = {
                     showDocumentModal(cpid, recid);
                 } else if (activity === 'profile') {
                     showProfileModal(cpid);
-                } else if (activity === 'payment') {
+                }
+                else if(activity == 'payment_receipt')
+				{	
+					let recid = m.get('id');
+					showPaymentreceiptModal(cpid, recid);
+				} 
+                else if (activity === 'payment') {
                     let recid = m.get('id');
                     showPaymentModal(cpid, recid);
                 }
