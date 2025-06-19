@@ -28,12 +28,7 @@ $patdata = getPatientData($form_pid, 'fname,mname,lname,pubpid,stripe_customer_i
                         ?>
                     </div>
                     <div style="text-align: right;">
-                        <b><p>Texas Health,
-                        <br>Daniel Obi-Ofodile,
-                            <br />Shadow Creek Pkwy,
-                            <br />Unit 111,
-                            <br />Pearland TX 77584,
-                            <br />United States
+                        <b><p>OutPatient Service
                         </p></b>
                     </div>
                 </div>

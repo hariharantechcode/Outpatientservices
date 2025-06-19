@@ -21,21 +21,37 @@ $email_id=isset($pat_data['email'])&&$pat_data['email']!=''?$pat_data['email']:'
 $patname=$pat_data['patient_name']; 
 function send_mail($email,$patient_name,$auth_pass1,$content) {    
     $subject="Your Payment Receipt";    
-    $pdf = new mPDF();
+    $config_mpdf = array(
+        'tempDir' => $GLOBALS['MPDF_WRITE_DIR'],
+        'mode' => $GLOBALS['pdf_language'],
+        'format' => $GLOBALS['pdf_size'],
+        'margin_left' => $GLOBALS['pdf_left_margin'],
+        'margin_right' => $GLOBALS['pdf_right_margin'],
+        'margin_top' => $GLOBALS['pdf_top_margin'] * 2,
+        'margin_bottom' => $GLOBALS['pdf_bottom_margin'] * 2,
+        'margin_header' => $GLOBALS['pdf_top_margin'],
+        'margin_footer' => $GLOBALS['pdf_bottom_margin'],
+        'orientation' => $GLOBALS['pdf_layout'],
+        'shrink_tables_to_fit' => 1,
+        'use_kwt' => true,
+        'autoScriptToLang' => true,
+        'keep_table_proportions' => true
+    );
+    $pdf = new Mpdf($config_mpdf);
     $pdf->WriteHTML($content);
     $pdf_content = $pdf->Output('', 'S');
     $mail_content='<b>Dear '.$patient_name.'</b>,
-        <p>Your payment for the recent encounter at Texas Health has been successfully processed. Thank you for your prompt payment.</p>
-        <p>If you have any questions, feel free to contact us at divterg@gmail.com</p>
+        <p>Your payment for the recent encounter at OutPatient Service has been successfully processed. Thank you for your prompt payment.</p>
+        <p>If you have any questions, feel free to contact us at jkirchner@outpatientservicesllc.com</p>
         <br>
 
         <p>Best regards,<br>
-        Texas Health<p>';
+        OutPatient Service<p>';
     $auth_email=isset($GLOBALS['SMTP_USER'])?$GLOBALS['SMTP_USER']:'';
     $host=isset($GLOBALS['SMTP_HOST'])?$GLOBALS['SMTP_HOST']:'';
     $port=isset($GLOBALS['SMTP_PORT'])?$GLOBALS['SMTP_PORT']:'';
     $secure=isset($GLOBALS['SMTP_SECURE'])?$GLOBALS['SMTP_SECURE']:'';  
-    $sendername= isset($GLOBALS['patient_reminder_sender_name'])?$GLOBALS['patient_reminder_sender_name']:'TexasHealth';       
+    $sendername= isset($GLOBALS['patient_reminder_sender_name'])?$GLOBALS['patient_reminder_sender_name']:'OutPatient Service';       
     define('EMAIL',$auth_email);
     define('PASS',$auth_pass1); 
     //echo  $host.'<br>'.$port.'<br>'.$secure;die();
@@ -306,7 +322,7 @@ if(isset($_GET['make_payment']))
                              
                          </form>
                  </div>";
-                //send_mail($email_id,$patname,$auth_pass1,$mail_content);
+                send_mail($email_id,$patname,$auth_pass1,$mail_content);
                 $output['status']='success';
                 $output['message']=$amsg;
                 $output['table_args_success']=json_encode($table);
