@@ -109,10 +109,11 @@ if(isset($_GET['make_payment']))
     
     //$secret_id='sk_test_51O3CpYSACOB5Y1cJ5vP8LlPHftgSWoBQSzieJV2vOEZ4mdLZjQaKhTXz3TJSZa2Sk7xr2VBVWDlbGjpjSBUoAkTj00oFGcEd6p';
     $fees = !empty($_POST['amount']) ? $_POST['amount'] : 0;
-    $amount = $fees * 100;
+    $amount = $fees;
     $customer_id=$pat_data['stripe_customer_id'];
     $paymentMethodId=$pat_data['stripe_payment_id'];
     $output=[];
+    echo '<pre>';print_r($pat_data);
     // echo 'pid:'.$pid.'<br>'.'email:'.$email_id;
     // echo '<br>'.'amount:'.$amount.'<br>fees:'.$fees.'<br>customer_id'.$customer_id.'<br> paymentmethod:'.$paymentMethodId;
 
@@ -154,6 +155,7 @@ if(isset($_GET['make_payment']))
             $output['status']='error';
             $output['message']=$result['error']['message'];
         } else {
+            echo 'else';die();
             $payment_status=isset($result['status'])?$result['status']:'';
             $charge_id=isset($result['id'])?$result['id']:'';
             $latest_charge=isset($result['latest_charge'])?$result['latest_charge']:'';
