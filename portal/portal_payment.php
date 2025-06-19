@@ -215,7 +215,7 @@ $now = time();
 $today = date('Y-m-d', $now);
 $timestamp = date('Y-m-d H:i:s', $now);
 
-$patdata = sqlQuery("SELECT " . "p.fname, p.mname, p.lname, p.postal_code, p.pubpid,p.pid, i.copay " . "FROM patient_data AS p " . "LEFT OUTER JOIN insurance_data AS i ON " . "i.pid = p.pid AND i.type = 'primary' " . "WHERE p.pid = ? ORDER BY i.date DESC LIMIT 1", array($pid
+$patdata = sqlQuery("SELECT p.country_code,p.street,p.email,p.DOB,p.city,p.state,p.fname, p.mname, p.lname, p.postal_code, p.pubpid,p.pid,stripe_customer_id,p.stripe_payment_id,p.enable_auto_payment, i.copay " . "FROM patient_data AS p " . "LEFT OUTER JOIN insurance_data AS i ON " . "i.pid = p.pid AND i.type = 'primary' " . "WHERE p.pid = ? ORDER BY i.date DESC LIMIT 1", array($pid
 ));
   
 $alertmsg = ''; // anything here pops up in an alert box
@@ -794,7 +794,7 @@ if (isset($_POST['form_save']) && $payment_success==1) {
                                     text($patdata['pid']) . ")" ?></b>
                                 <?php $NameNew = $patdata['fname'] . " " . $patdata['lname'] . " " . $patdata['mname']; ?>
                             </td>
-                            <!--
+                          
                             <?php
                             if($patdata['stripe_payment_id']!='' && $patdata['stripe_customer_id']!='')
                             {
@@ -806,7 +806,7 @@ if (isset($_POST['form_save']) && $payment_success==1) {
                             <?php
                             }
                             ?>
-                            -->
+                           
                         </tr>
                         <tr height="15">
                             <td colspan='3'></td>
