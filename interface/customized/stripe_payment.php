@@ -113,7 +113,6 @@ if(isset($_GET['make_payment']))
     $customer_id=$pat_data['stripe_customer_id'];
     $paymentMethodId=$pat_data['stripe_payment_id'];
     $output=[];
-    echo '<pre>';print_r($pat_data);
     // echo 'pid:'.$pid.'<br>'.'email:'.$email_id;
     // echo '<br>'.'amount:'.$amount.'<br>fees:'.$fees.'<br>customer_id'.$customer_id.'<br> paymentmethod:'.$paymentMethodId;
 
@@ -155,7 +154,6 @@ if(isset($_GET['make_payment']))
             $output['status']='error';
             $output['message']=$result['error']['message'];
         } else {
-            echo 'else';die();
             $payment_status=isset($result['status'])?$result['status']:'';
             $charge_id=isset($result['id'])?$result['id']:'';
             $latest_charge=isset($result['latest_charge'])?$result['latest_charge']:'';
@@ -248,12 +246,8 @@ if(isset($_GET['make_payment']))
                             
                          $content.="</div>
                          <div style='text-align: right;'>
-                         <b><p>Texas Health,
-                         <br>Daniel Obi-Ofodile,
-                                 <br />Shadow Creek Pkwy,
-                                 <br />Unit 111,
-                                 <br />Pearland TX 77584,
-                                 <br />United States.
+                         <b><p>OutPatientService,
+                         
                              </p></b>
                          </div>
                      </div>
@@ -312,7 +306,7 @@ if(isset($_GET['make_payment']))
                              
                          </form>
                  </div>";
-                send_mail($email_id,$patname,$auth_pass1,$mail_content);
+                //send_mail($email_id,$patname,$auth_pass1,$mail_content);
                 $output['status']='success';
                 $output['message']=$amsg;
                 $output['table_args_success']=json_encode($table);
