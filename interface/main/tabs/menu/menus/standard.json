@@ -2016,7 +2016,7 @@
         "label": "Templates",
         "menu_id": "ped0",
         "target": "msc",
-        "url": "/interface/templates/templates.php",
+        "url": "/interface/Templates/templates.php",
         "children": [],
         "requirement": 0
       },
