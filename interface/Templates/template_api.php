@@ -333,7 +333,7 @@ function getTemplate($id) {
 
     if ($row) {
         $creatorSql = "SELECT CONCAT(fname, ' ', lname) as creator_name FROM users WHERE id = ?";
-        $creatorResult = sqlQuery($creatorSql, [$row['created_by']]);
+        $creatorResult = sqlQuery($creatorSql, [$row['template_created_by']]);
         $creatorName = $creatorResult['creator_name'] ?? 'Unknown';
 
         return [
