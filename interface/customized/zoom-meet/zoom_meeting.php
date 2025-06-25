@@ -170,8 +170,8 @@ function send_email($content,$patient_mail,$eid,$subject)
     define('PASS', 'iisq xczj nwgt katg');
     $mail = new PHPMailer;
     $mail->isSMTP();                                    // Set mailer to use SMTP
-    $mail->Host = $host;                                  // Specify main and backup SMTP servers
-    $mail->SMTPAuth = true;                               // Enable SMTP authentication
+    $mail->Host = $host;                                // Specify main and backup SMTP servers
+    $mail->SMTPAuth = true;                             // Enable SMTP authentication
     $mail->Username = EMAIL;                 // SMTP username
     $mail->Password = PASS;                           // SMTP password
     $mail->SMTPSecure = $secure;                            // Enable TLS encryption, `ssl` also accepted

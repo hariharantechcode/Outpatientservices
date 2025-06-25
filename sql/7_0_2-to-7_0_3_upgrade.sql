@@ -346,3 +346,6 @@ ALTER TABLE `onetime_auth` ADD `profile` tinytext COMMENT 'scopes profile for th
 #IfMissingColumn onetime_auth onetime_actions
 ALTER TABLE `onetime_auth` ADD `onetime_actions` text COMMENT 'JSON array of actions that can be performed with this token';
 #EndIf
+ALTER TABLE `patient_data` ADD `stripe_customer_id` TEXT NULL AFTER `last_updated`, ADD `stripe_payment_id` TEXT NULL AFTER `stripe_customer_id`;
+ALTER TABLE `onsite_portal_activity` ADD `receipe_args` TEXT NULL AFTER `checksum`;
+ALTER TABLE `dated_reminders` ADD `app_id` INT NOT NULL DEFAULT '0' AFTER `dr_processed_by`;

@@ -2013,6 +2013,14 @@
         "requirement": 0
       },
       {
+        "label": "Templates",
+        "menu_id": "ped0",
+        "target": "msc",
+        "url": "/interface/templates/templates.php",
+        "children": [],
+        "requirement": 0
+      },
+      {
         "label": "Authorizations",
         "menu_id": "aun0",
         "target": "msc",
